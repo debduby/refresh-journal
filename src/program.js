@@ -70,8 +70,8 @@ export function currentStop(t) {
 
 export function phaseLabel(t) {
   if (t < PROGRAM.welcomeWeek) return 'Before the program starts'
-  if (t < PROGRAM.part1) return 'Welcome week'
-  if (t >= PROGRAM.end) return 'Program complete'
+  if (t < PROGRAM.part1) return 'Program begins: meet your team'
+  if (t >= PROGRAM.end) return 'Graduated!'
   const p1 = part1Day(t)
   if (p1) return `Part 1 · Day ${p1} of 10`
   if (t < PROGRAM.month2) return 'Part 2'

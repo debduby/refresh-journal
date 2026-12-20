@@ -5,7 +5,7 @@ import { Shell, RowLink, habitsFor } from '../ui.jsx'
 import { PROGRAM, STOPS } from '../content.js'
 import {
   today, fmtLong, fmtShort, phaseLabel, programDay, currentMonth, part1Day, part2Open, blueprintOpen,
-  openReflections, currentStop, diffDays,
+  openReflections, currentStop, diffDays, fromISO,
 } from '../program.js'
 
 const SEEN = 'refresh-seen-stop'
@@ -17,7 +17,7 @@ export default function Today() {
   const m = currentMonth(t)
   const stopIdx = currentStop(t)
   const [seen, setSeen] = useState(() => Number(localStorage.getItem(SEEN + profile.id) ?? -1))
-  const showTakeover = t >= PROGRAM.doorsOpen && stopIdx > seen
+  const showTakeover = t >= PROGRAM.welcomeWeek && stopIdx > seen
   const closeTakeover = () => {
     localStorage.setItem(SEEN + profile.id, String(stopIdx))
     setSeen(stopIdx)
@@ -67,10 +67,17 @@ export default function Today() {
       {t < PROGRAM.part1 && (
         <div className="card">
           <div className="eyebrow">Getting started</div>
-          <p>Your journal opens fully on {fmtLong(PROGRAM.part1)}, when Part 1 and your Month 1 habits begin. For now, explore the road map and say hello to your team.</p>
+          <p>Your journal opens fully on {fmtLong(PROGRAM.part1)}, when Part 1 and your Month 1 habits begin. For now, explore the road map and meet your team.</p>
         </div>
       )}
 
+      {t >= PROGRAM.part2 && t <= PROGRAM.end && fromISO(t).getDay() === 1 && (
+        <div className="card">
+          <div className="eyebrow">Today</div>
+          <h3>Accountability Monday</h3>
+          <p className="muted">Check in with your team today.</p>
+        </div>
+      )}
       {p1 && (
         <RowLink
           to={'/journal/day/' + p1}
@@ -109,7 +116,7 @@ function Takeover({ stop, first, onClose, name }) {
           {stop.title}
         </h1>
         <p className="pre">{stop.detail}</p>
-        {first && <p>Your road map shows the whole 16-week journey. Each day, this app shows you just what’s due today.</p>}
+        {first && <p>Your road map shows the whole 15-week journey. Each day, this app shows you just what’s due today.</p>}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button className="btn" onClick={onClose} autoFocus>
             Let’s go

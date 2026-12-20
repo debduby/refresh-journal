@@ -2,11 +2,11 @@
 // updated in one place each semester.
 
 // ---- Program calendar (Spring 2027) -------------------------------------
-// Estimated by shifting the fall 2026 road map 17 weeks. Confirm with Deb.
+// Confirmed by Evan, Dec 20 2026. Accountability Mondays run weekly from part2 to end.
 export const PROGRAM = {
   name: 'Spring 2027',
   doorsOpen: '2027-01-04',
-  welcomeWeek: '2027-01-11',
+  welcomeWeek: '2027-01-10',
   part1: '2027-01-15',
   part2: '2027-01-25',
   month2: '2027-02-15',
@@ -22,10 +22,16 @@ export const isF1 = (group) => group === 'Foundations 1'
 export const STOPS = [
   {
     date: PROGRAM.doorsOpen,
-    label: 'Jan 4–15',
-    title: 'Doors open + welcome week',
+    label: 'Jan 4–9',
+    title: 'Enrollment',
+    detail: 'Doors open to new members.',
+  },
+  {
+    date: '2027-01-10',
+    label: 'Sun 1/10',
+    title: 'Program begins',
     detail:
-      'Jan 4–9: doors open to new members.\nJan 11–15: introduce yourself, meet your team and team leader, read the materials and get comfy on the platform.',
+      'Teams form and meet. Introduce yourself, meet your team and team leader, read the materials and get comfy on the platform.',
   },
   {
     date: PROGRAM.part1,
@@ -38,12 +44,12 @@ export const STOPS = [
     date: PROGRAM.part2,
     label: 'Mon 1/25',
     title: 'Part 2 begins',
-    detail: 'First Accountability Monday check-in.\nYour Part 2 journal opens for adding foods back.',
+    detail: 'First Accountability Monday check-in. They continue every Monday through graduation.\nYour Part 2 journal opens for adding foods back.',
   },
   {
     date: PROGRAM.month2,
     label: 'Mon 2/15',
-    title: 'Part 3 + Month 2 habits begin',
+    title: 'Month 2 habits begin',
     detail:
       'Tracking: export your Blueprint into a tracking app or pen and paper, and practice tracking calories, macronutrients and fiber.',
   },
@@ -62,8 +68,8 @@ export const STOPS = [
   {
     date: PROGRAM.end,
     label: 'Mon 4/26',
-    title: 'Finish line: program ends!',
-    detail: 'Final reflections, badges and your certificate.',
+    title: 'Graduation!',
+    detail: 'Last Accountability Monday. Final reflections, badges and your certificate.',
   },
 ]
 
