@@ -106,3 +106,9 @@ create policy coach_read_badges on public.badges
   for select to authenticated using (public.is_coach());
 
 -- The coaches table itself is not readable through the API (no policies).
+
+-- This project does not grant table access automatically, so grant it here.
+-- Row-level security above still limits each person to the rows they may see.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.entries, public.habit_checks, public.badges to authenticated;
+revoke all on public.coaches from anon, authenticated;
