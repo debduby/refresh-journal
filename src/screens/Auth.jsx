@@ -86,6 +86,7 @@ export function SignIn({ onDone }) {
       )}
       {err && <div className="error">{err}</div>}
       <p className="muted">Your journal is private to you and Deb.</p>
+      <p className="muted" style={{ opacity: 0.8 }}>REFRESH Journal · Spring 2027</p>
     </Frame>
   )
 }
