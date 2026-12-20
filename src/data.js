@@ -95,7 +95,7 @@ const live = {
     return (await supabase.auth.getSession()).data.session
   },
   async sendCode(email) {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin } })
     if (error) throw error
   },
   async verifyCode(email, token) {

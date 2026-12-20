@@ -65,7 +65,8 @@ export function SignIn({ onDone }) {
         </form>
       ) : (
         <form className="card" onSubmit={verify}>
-          <label htmlFor="code">Enter the code we sent to {email}</label>
+          <label htmlFor="code">Check your email at {email}</label>
+          <p className="muted">Tap the sign-in link in the email, or type the 6-digit code here.</p>
           <input
             id="code"
             inputMode="numeric"
