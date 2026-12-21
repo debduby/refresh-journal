@@ -130,7 +130,7 @@ export function RoadMap() {
         })}
       </ol>
       <div className="card">
-        <div className="eyebrow">Graduate and Solo habit options</div>
+        <div className="eyebrow">Grad Team and Indie habit ideas</div>
         <p className="muted">{GRAD_HABIT_OPTIONS.join(' · ')}</p>
       </div>
     </Shell>

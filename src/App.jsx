@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { db, MISCONFIGURED } from './data.js'
+import { RENAMED_GROUPS } from './content.js'
 import { JournalProvider, useJournal } from './store.jsx'
 import { SignIn, Onboard } from './screens/Auth.jsx'
 import Today from './screens/Today.jsx'
@@ -17,6 +18,10 @@ export default function App() {
       const session = await db.session()
       if (!session) return setState({ signedIn: false })
       const [profile, isCoach] = await Promise.all([db.getProfile(), db.isCoach().catch(() => false)])
+      if (profile && RENAMED_GROUPS[profile.grp]) {
+        profile.grp = RENAMED_GROUPS[profile.grp]
+        await db.saveProfile({ grp: profile.grp })
+      }
       setState({ signedIn: true, profile, isCoach })
     } catch (e) {
       setState({ error: e.message || String(e) })

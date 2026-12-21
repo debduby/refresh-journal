@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useJournal, useEntryForm } from '../store.jsx'
 import { Shell, RowLink, Field, Scale10, habitsFor, dailyHabits } from '../ui.jsx'
-import { GRAD_HABIT_OPTIONS, HABIT_PLAN_FIELDS, HABIT_HELP, HUNGER_SCALE, PROGRAM, presetHabits, habitKind, isTeam } from '../content.js'
+import { GRAD_HABIT_OPTIONS, HABIT_PLAN_FIELDS, HABIT_HELP, HUNGER_SCALE, PROGRAM, presetHabits, habitKind, isTeam, isTeamDecision } from '../content.js'
 import { today, currentMonth, monthRange, addDays, fromISO, fmtShort, weekOf, fmtDow } from '../program.js'
 
 export default function Habits() {
@@ -34,6 +34,8 @@ export default function Habits() {
     for (let d = checks[t + '/' + h] ? t : addDays(t, -1); checks[d + '/' + h]; d = addDays(d, -1)) n++
     return n
   }
+  const plan = entry('habits', 'm' + m) || {}
+  const decided = (h) => (isTeamDecision(h) ? (plan['d' + h.slice(-1)] || '').trim() : '')
   const monthTotal = (h) => days.filter((d) => d <= last && checks[d + '/' + h]).length
 
   return (
@@ -45,7 +47,7 @@ export default function Habits() {
       {all.length === 0 && (
         <RowLink
           to={'/habits/plan/' + m}
-          title={isTeam(profile.grp) ? `Enter your team’s Month ${m} habits` : `Choose your Month ${m} habits`}
+          title={`Write in your Month ${m} habits`}
           sub="Then check them in here each day"
           dark
         />
@@ -71,7 +73,10 @@ export default function Habits() {
                 {on ? '✓' : ''}
               </span>
               <span style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{h}</span>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>
+                  {h}
+                  {decided(h) ? ': ' + decided(h) : ''}
+                </span>
                 <span style={{ fontSize: 13 }}>
                   {s ? `${s}-day streak · ` : ''}
                   {monthTotal(h)} {monthTotal(h) === 1 ? 'day' : 'days'} this month
@@ -284,21 +289,33 @@ export function HabitPlan() {
       </div>
       {slots.some((x) => x.preset) && (
         <div className="card">
-          <div className="eyebrow">Set by your track</div>
+          <div className="eyebrow">{team ? 'Your team’s habits' : 'Set by your track'}</div>
+          {team && slots.some((x) => isTeamDecision(x.preset)) && (
+            <p className="muted">Your team votes on two habits this month. Write down what you decided so you remember it (optional).</p>
+          )}
           {slots
             .filter((x) => x.preset)
             .map((x) => (
               <div key={x.key}>
                 <h3>{x.preset}</h3>
                 {HABIT_HELP[x.preset] && <p className="muted">{HABIT_HELP[x.preset]}</p>}
+                {isTeamDecision(x.preset) && (
+                  <Field
+                    id={'d' + x.n}
+                    label="What did your team decide?"
+                    placeholder="e.g. No phones at dinner"
+                    value={data['d' + x.n]}
+                    onChange={(v) => set({ ['d' + x.n]: v })}
+                  />
+                )}
               </div>
             ))}
         </div>
       )}
       {open.length > 0 && (
         <div className="card">
-          {team && <p className="muted">Enter the habits your team chose for Month {month}.</p>}
-          {month === 4 && !team && <p className="muted">Month 4: review any habits from Months 1–3, or choose new ones.</p>}
+          {open.length === slots.length && <p className="muted">Write in your own habits for Month {month}. You’ll check them in each day.</p>}
+          {month === 4 && <p className="muted">Month 4: review any habits from Months 1–3, or choose new ones.</p>}
           <div style={{ fontWeight: 600 }}>Need ideas? Tap to choose</div>
           <div className="chips">
             {GRAD_HABIT_OPTIONS.map((o) => (
@@ -311,7 +328,8 @@ export function HabitPlan() {
             <Field
               key={x.key}
               id={x.key}
-              label={(team ? 'Team habit #' : 'My habit #') + x.n}
+              label={'My habit #' + x.n}
+              placeholder={x.n === 1 ? 'e.g. Go to the gym 3 times a week' : 'e.g. In bed by 10pm'}
               value={data[x.key]}
               onChange={(v) => set({ [x.key]: v })}
             />

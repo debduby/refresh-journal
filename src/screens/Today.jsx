@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useJournal } from '../store.jsx'
 import { Shell, RowLink, habitsFor } from '../ui.jsx'
-import { PROGRAM, STOPS, stopFor, seesFood, habitKind, isTeam } from '../content.js'
+import { PROGRAM, STOPS, stopFor, seesFood, habitKind } from '../content.js'
 import {
   today, fmtLong, fmtShort, phaseLabel, programDay, currentMonth, part1Day, part2Open, blueprintOpen,
   openReflections, currentStop, diffDays, fromISO,
@@ -103,7 +103,7 @@ export default function Today() {
       {m > 0 && !plan?.saved && (
         <RowLink
           to={'/habits/plan/' + m}
-          title={isTeam(profile.grp) ? `Enter your team’s Month ${m} habits` : `Plan your Month ${m} habits`}
+          title={`Plan your Month ${m} habits`}
           sub="Your habits, your plan, and your backup plan"
           dark
         />

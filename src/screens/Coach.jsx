@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { db } from '../data.js'
 import { Shell } from '../ui.jsx'
-import { GROUPS, hasFoodWork, REFLECTIONS, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, HABIT_PLAN_FIELDS, BADGES } from '../content.js'
+import { GROUPS, RENAMED_GROUPS, hasFoodWork, REFLECTIONS, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, HABIT_PLAN_FIELDS, BADGES } from '../content.js'
 import { today, addDays, diffDays, fmtShort, phaseLabel, toISO } from '../program.js'
 import { sectionsFor } from './Reflect.jsx'
 
@@ -10,7 +10,9 @@ function useCoachData() {
   const [d, setD] = useState(null)
   const [err, setErr] = useState('')
   useEffect(() => {
-    db.coachData().then(setD).catch((e) => setErr(e.message || String(e)))
+    db.coachData()
+      .then((x) => ({ ...x, profiles: x.profiles.map((p) => (RENAMED_GROUPS[p.grp] ? { ...p, grp: RENAMED_GROUPS[p.grp] } : p)) }))
+      .then(setD).catch((e) => setErr(e.message || String(e)))
   }, [])
   return { d, err, setD }
 }

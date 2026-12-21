@@ -15,7 +15,9 @@ export const PROGRAM = {
   end: '2027-04-26',
 }
 
-export const GROUPS = ['Foundations 1', 'Foundations 2', 'Grad Team', 'Solo']
+export const GROUPS = ['Foundations 1', 'Foundations 2', 'Grad Team', 'Indie']
+// Groups that were renamed; old profiles are moved to the new name.
+export const RENAMED_GROUPS = { Solo: 'Indie' }
 export const isF1 = (group) => group === 'Foundations 1'
 
 // Road map stops, in order. `date` drives "You are here".
@@ -81,6 +83,8 @@ export const MONTH_STARTS = [PROGRAM.part1, PROGRAM.month2, PROGRAM.month3, PROG
 // Blueprint. For each month, a track lists its habits: a name is set by the
 // program, '' means the member chooses that habit.
 const OWN = ['', '']
+const TEAM = ['Team decision 1', 'Team decision 2']
+export const isTeamDecision = (h) => TEAM.includes(h)
 export const TRACKS = {
   'Foundations 1': {
     food: true,
@@ -89,8 +93,10 @@ export const TRACKS = {
   'Foundations 2': {
     months: { 1: ['3 and 7'], 2: ['Food triggers + game plan'], 3: ['Unpacking tendencies'], 4: OWN },
   },
-  'Grad Team': { team: true, months: { 1: OWN, 2: OWN, 3: OWN, 4: OWN } },
-  Solo: { months: { 1: OWN, 2: OWN, 3: OWN, 4: OWN } },
+  // The team votes on two habits each month (Months 1–3). Members can note
+  // what the team decided; the check-in names stay fixed.
+  'Grad Team': { team: true, months: { 1: TEAM, 2: TEAM, 3: TEAM, 4: OWN } },
+  Indie: { months: { 1: OWN, 2: OWN, 3: OWN, 4: OWN } },
 }
 export const presetHabits = (grp, m) => TRACKS[grp]?.months[m] || OWN
 export const hasFoodWork = (grp) => !!TRACKS[grp]?.food
@@ -114,8 +120,8 @@ export const HUNGER_SCALE = { 1: 'Starving', 3: 'Hungry', 5: 'Neutral', 7: 'Sati
 
 // Road map wording for tracks without the Part 1–3 food work, keyed by stop date.
 const habitStop = (m) => ({
-  'Grad Team': { detail: `Your team chooses two habits for Month ${m}. Enter them in the app and check in each day.` },
-  Solo: { detail: `Choose your two habits for Month ${m} and check in each day.` },
+  'Grad Team': { detail: `Your team votes on two habits for Month ${m}. Check them in each day as Team decision 1 and Team decision 2.` },
+  Indie: { detail: `Write in your own two habits for Month ${m}, then check them in each day.` },
 })
 const TRACK_STOPS = {
   [PROGRAM.part1]: {
@@ -223,12 +229,12 @@ export const BADGES = [
 ]
 
 // ---- Monthly reflections ----------------------------------------------------
-// `for`: 'all' | 'f1' (Foundations 1) | 'adv' (Foundations 2, Grad Team, Solo)
+// `for`: 'all' | 'f1' (Foundations 1) | 'adv' (Foundations 2, Grad Team, Indie)
 const COMPETENCY = {
   title: 'Competency check',
   for: 'all',
   intro:
-    'Foundations 1: claim competency badges for this month’s habits and add them to your certificate.\nFoundations 2, Grad Team and Solo: design a badge that represents the habits or skills you have developed, share it with your team or community, and add it to your certificate.',
+    'Foundations 1: claim competency badges for this month’s habits and add them to your certificate.\nFoundations 2, Grad Team and Indie: design a badge that represents the habits or skills you have developed, share it with your team or community, and add it to your certificate.',
   prompts: [],
   badges: true,
 }
@@ -266,7 +272,7 @@ export const REFLECTIONS = [
         ],
       },
       {
-        title: 'Foundations 2, Grad Team and Solo',
+        title: 'Foundations 2, Grad Team and Indie',
         for: 'adv',
         prompts: [
           'As you begin incorporating your selected habits, what are you discovering about yourself? Are there any beliefs or stories that need rewriting?',
@@ -378,7 +384,7 @@ export const REFLECTIONS = [
         ],
       },
       {
-        title: 'Foundations 2, Grad Team and Solo',
+        title: 'Foundations 2, Grad Team and Indie',
         for: 'adv',
         intro:
           'Sometimes, the greatest obstacle to behavioral change is not a lack of knowledge or discipline. It is the perceived conflict between a new behavior and an established belief about who we are or who we believe we can or should be.',
