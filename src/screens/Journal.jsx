@@ -16,7 +16,6 @@ export default function Journal() {
         {!part1Open(t) && <p className="muted">Opens {fmtLong(PROGRAM.part1)}.</p>}
         {days
           .filter((n) => part1Date(n) <= t)
-          .reverse()
           .map((n) => {
             const e = entry('food', 'day' + n)
             const meals = (e?.meals || []).filter((x) => x?.food).length
