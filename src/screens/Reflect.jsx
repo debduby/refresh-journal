@@ -91,7 +91,7 @@ export function RoadMap() {
     <Shell back="/" title="ROAD MAP">
       <div>
         <div className="eyebrow">Spring 2027 road map</div>
-        <h1 style={{ marginTop: 4 }}>Your 15-week journey</h1>
+        <h1 style={{ marginTop: 4 }}>Your 14-week journey</h1>
       </div>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, position: 'relative' }}>
         <div aria-hidden="true" style={{ position: 'absolute', left: 29, top: 10, bottom: 10, width: 14, borderRadius: 7, background: '#8fd3cf' }} />
