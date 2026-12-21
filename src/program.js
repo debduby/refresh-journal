@@ -21,6 +21,7 @@ export function today() {
     sessionStorage.setItem('refresh-today', q)
     return q
   }
+  if (q === 'now') sessionStorage.removeItem('refresh-today')
   return sessionStorage.getItem('refresh-today') || toISO(new Date())
 }
 

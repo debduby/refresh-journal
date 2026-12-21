@@ -9,6 +9,20 @@ export function Shell({ children, back, wide, title }) {
   return (
     <div className={'app' + (wide ? ' wide' : '')}>
       {DEMO && <div className="demo">Demo mode: entries are saved in this browser only.</div>}
+      {sessionStorage.getItem('refresh-today') && (
+        <div className="demo">
+          Beta preview: showing the journal as of {sessionStorage.getItem('refresh-today')}.{' '}
+          <button
+            style={{ background: 'none', border: 0, textDecoration: 'underline', fontSize: 12, padding: 0, color: 'inherit' }}
+            onClick={() => {
+              sessionStorage.removeItem('refresh-today')
+              window.location.href = '/'
+            }}
+          >
+            Back to today
+          </button>
+        </div>
+      )}
       <header className="topbar">
         {back ? (
           <button onClick={() => (window.history.length > 1 ? nav(-1) : nav(back))}>‹ Back</button>
