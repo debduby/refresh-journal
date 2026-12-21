@@ -32,7 +32,7 @@ where each member signs in with their email and Deb can read every entry.
 4. In Supabase > Authentication > URL Configuration, set the Site URL to the
    Netlify address.
 
-## Running locally
+## Running locally on a computer
 
 ```
 npm install
