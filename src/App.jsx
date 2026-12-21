@@ -4,7 +4,7 @@ import { db, MISCONFIGURED } from './data.js'
 import { JournalProvider, useJournal } from './store.jsx'
 import { SignIn, Onboard } from './screens/Auth.jsx'
 import Today from './screens/Today.jsx'
-import Habits, { HabitPlan } from './screens/Habits.jsx'
+import Habits, { HabitPlan, HungerLog } from './screens/Habits.jsx'
 import Journal, { FoodDay, Part2Food, Blueprint } from './screens/Journal.jsx'
 import Reflect, { Reflection, RoadMap, Badges } from './screens/Reflect.jsx'
 import Coach, { CoachMember } from './screens/Coach.jsx'
@@ -47,6 +47,8 @@ export default function App() {
             <Route path="/" element={<Today />} />
             <Route path="/habits" element={<Habits />} />
             <Route path="/habits/plan/:m" element={<HabitPlan />} />
+            <Route path="/habits/hunger" element={<HungerLog />} />
+            <Route path="/habits/hunger/:day" element={<HungerLog />} />
             <Route path="/journal" element={<Journal />} />
             <Route path="/journal/day/:n" element={<FoodDay />} />
             <Route path="/journal/food/:n" element={<Part2Food />} />

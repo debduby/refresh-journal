@@ -1,10 +1,10 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useJournal } from './store.jsx'
 import { DEMO, db } from './data.js'
-import { F1_HABITS, isF1 } from './content.js'
+import { presetHabits, habitKind, seesFood } from './content.js'
 
 export function Shell({ children, back, wide, title }) {
-  const { isCoach } = useJournal()
+  const { isCoach, profile } = useJournal()
   const nav = useNavigate()
   return (
     <div className={'app' + (wide ? ' wide' : '')}>
@@ -52,7 +52,7 @@ export function Shell({ children, back, wide, title }) {
             Today
           </NavLink>
           <NavLink to="/habits">Habits</NavLink>
-          <NavLink to="/journal">Journal</NavLink>
+          {seesFood(profile.grp) && <NavLink to="/journal">Journal</NavLink>}
           <NavLink to="/reflect">Reflect</NavLink>
         </nav>
       )}
@@ -130,14 +130,35 @@ export function Rating({ label, value, onChange }) {
   )
 }
 
-// The habits a member checks in on during month m.
+// The habits a member works on during month m: the ones their track sets,
+// plus the ones they chose in their habit plan.
 export function habitsFor(profile, entry, m) {
   if (!m) return []
   const plan = entry('habits', 'm' + m) || {}
-  const def = isF1(profile.grp) ? F1_HABITS[m] : ['', '']
-  return [plan.h1 ?? def[0], plan.h2 ?? def[1]].map((h) => (h || '').trim()).filter(Boolean)
+  return presetHabits(profile.grp, m)
+    .map((p, i) => p || plan['h' + (i + 1)] || '')
+    .map((h) => h.trim())
+    .filter(Boolean)
 }
+// Habits that get a check-in each day (worksheets don't).
+export const dailyHabits = (habits) => habits.filter((h) => habitKind(h) !== 'worksheet')
 
+// A 1–10 scale of round buttons, with words under a few of the numbers.
+export function Scale10({ label, value, onChange, words = {} }) {
+  return (
+    <div role="group" aria-label={label + ', 1 to 10'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={{ fontWeight: 600, fontSize: 14 }}>{label}</span>
+      <span className="scale10">
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+          <button key={n} aria-pressed={value === n} aria-label={`${n}${words[n] ? ', ' + words[n] : ''}`} onClick={() => onChange(value === n ? null : n)}>
+            {n}
+            <small aria-hidden="true">{words[n] || ''}</small>
+          </button>
+        ))}
+      </span>
+    </div>
+  )
+}
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const ICONS = {
   moon: <path {...P} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,

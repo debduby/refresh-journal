@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useJournal } from '../store.jsx'
 import { Shell, RowLink, habitsFor } from '../ui.jsx'
-import { PROGRAM, STOPS } from '../content.js'
+import { PROGRAM, STOPS, stopFor, seesFood, habitKind, isTeam } from '../content.js'
 import {
   today, fmtLong, fmtShort, phaseLabel, programDay, currentMonth, part1Day, part2Open, blueprintOpen,
   openReflections, currentStop, diffDays, fromISO,
@@ -13,6 +13,7 @@ const SEEN = 'refresh-seen-stop'
 export default function Today() {
   const j = useJournal()
   const { profile, entry, checks } = j
+  const food = seesFood(profile.grp)
   const t = today()
   const m = currentMonth(t)
   const stopIdx = currentStop(t)
@@ -26,22 +27,24 @@ export default function Today() {
   // Progress strip: where they are and what's next.
   const total = diffDays(PROGRAM.end, PROGRAM.welcomeWeek)
   const pct = Math.max(0, Math.min(100, Math.round((diffDays(t, PROGRAM.welcomeWeek) / total) * 100)))
-  const next = STOPS[stopIdx + 1]
+  const next = STOPS[stopIdx + 1] && stopFor(STOPS[stopIdx + 1], profile.grp)
   const day = programDay(t)
 
-  const habits = habitsFor(profile, entry, m)
+  const all = habitsFor(profile, entry, m)
+  const habits = all.filter((h) => habitKind(h) === 'daily')
+  const hunger = all.find((h) => habitKind(h) === 'hunger')
+  const hungerMeals = hunger ? entry('hunger', t)?.meals?.length || 0 : 0
   const doneToday = habits.filter((h) => checks[t + '/' + h]).length
-  const p1 = part1Day(t)
+  const p1 = food ? part1Day(t) : null
   const p1Entry = p1 ? entry('food', 'day' + p1) : null
-  const mealsLogged = p1Entry ? (p1Entry.meals || []).filter((x) => x?.food).length : 0
   const plan = m ? entry('habits', 'm' + m) : null
   const reflections = openReflections(t).filter((r) => !entry('reflection', r.key)?.done)
   const part2Count = Array.from({ length: 10 }, (_, i) => entry('part2', 'food' + (i + 1))).filter((x) => x?.food).length
-  const inPart2 = part2Open(t) && t < PROGRAM.month2
+  const inPart2 = food && part2Open(t) && t < PROGRAM.month2
 
   return (
     <Shell>
-      {showTakeover && <Takeover stop={STOPS[stopIdx]} first={seen < 0} onClose={closeTakeover} name={profile.name} />}
+      {showTakeover && <Takeover stop={stopFor(STOPS[stopIdx], profile.grp)} first={seen < 0} onClose={closeTakeover} name={profile.name} />}
       <div>
         <div className="muted" style={{ fontWeight: 600 }}>
           {fmtLong(t)}
@@ -51,7 +54,7 @@ export default function Today() {
 
       <Link to="/map" className="strip" aria-label="Open the road map">
         <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 600 }}>
-          <span>{day >= 1 && t < PROGRAM.end ? `Week ${Math.floor((day - 1) / 7) + 1} · ${phaseLabel(t)}` : phaseLabel(t)}</span>
+          <span>{day >= 1 && t < PROGRAM.end ? `Week ${Math.floor((day - 1) / 7) + 1} · ${phaseLabel(t, food)}` : phaseLabel(t, food)}</span>
           <span style={{ color: 'var(--teal)' }}>Road map ›</span>
         </span>
         <span className="bar" aria-hidden="true">
@@ -67,7 +70,12 @@ export default function Today() {
       {t < PROGRAM.part1 && (
         <div className="card">
           <div className="eyebrow">Getting started</div>
-          <p>Your journal opens fully on {fmtLong(PROGRAM.part1)}, when Part 1 and your Month 1 habits begin. For now, explore the road map and meet your team.</p>
+          <p>
+            {food
+              ? `Your journal opens fully on ${fmtLong(PROGRAM.part1)}, when Part 1 and your Month 1 habits begin.`
+              : `Your Month 1 habits begin on ${fmtLong(PROGRAM.part1)}.`}{' '}
+            For now, explore the road map and meet your team.
+          </p>
         </div>
       )}
 
@@ -82,18 +90,31 @@ export default function Today() {
         <RowLink
           to={'/journal/day/' + p1}
           title={`Part 1 food journal: Day ${p1} of 10`}
-          sub={mealsLogged ? `${mealsLogged} meal${mealsLogged > 1 ? 's' : ''} logged today` : 'Nothing logged yet today'}
+          sub={p1Entry?.learning ? 'Today’s learning saved' : 'Two minutes: what you ate, what you noticed, one learning'}
           done={p1Entry?.done}
         />
       )}
       {inPart2 && (
         <RowLink to="/journal" title="Part 2: adding foods back" sub={`${part2Count} of 10 foods journaled`} />
       )}
-      {blueprintOpen(t) && t < PROGRAM.month3 && (
+      {food && blueprintOpen(t) && t < PROGRAM.month3 && (
         <RowLink to="/journal/blueprint" title="My Blueprint" sub="Sort what worked into Always, Sometimes and Rarely" done={entry('blueprint', 'main')?.done} />
       )}
       {m > 0 && !plan?.saved && (
-        <RowLink to={'/habits/plan/' + m} title={`Plan your Month ${m} habits`} sub="Your habits, your plan, and your backup plan" dark />
+        <RowLink
+          to={'/habits/plan/' + m}
+          title={isTeam(profile.grp) ? `Enter your team’s Month ${m} habits` : `Plan your Month ${m} habits`}
+          sub="Your habits, your plan, and your backup plan"
+          dark
+        />
+      )}
+      {hunger && (
+        <RowLink
+          to="/habits/hunger"
+          title="3 and 7: log a meal"
+          sub={hungerMeals ? `${hungerMeals} meal${hungerMeals > 1 ? 's' : ''} logged today` : 'Rate your hunger before and after each meal'}
+          done={hungerMeals > 0}
+        />
       )}
       {m > 0 && habits.length > 0 && (
         <RowLink to="/habits" title="Check in your habits" sub={`${doneToday} of ${habits.length} done today`} done={doneToday === habits.length} />

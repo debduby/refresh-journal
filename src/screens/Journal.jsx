@@ -1,13 +1,22 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useJournal, useEntryForm } from '../store.jsx'
 import { Shell, RowLink, Field, Rating, SaveBar } from '../ui.jsx'
-import { PART1_INTRO, PART2_INTRO, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, PROGRAM } from '../content.js'
+import { PART1_INTRO, PART1_PROMPTS, NOTICE_CHIPS, PART2_INTRO, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, PROGRAM, seesFood } from '../content.js'
 import { today, part1Date, fmtLong, fmtShort, part1Open, part2Open, blueprintOpen } from '../program.js'
 
 export default function Journal() {
-  const { entry } = useJournal()
+  const { entry, profile } = useJournal()
   const t = today()
   const days = Array.from({ length: 10 }, (_, i) => i + 1)
+  if (!seesFood(profile.grp))
+    return (
+      <Shell>
+        <h1>Journal</h1>
+        <div className="card">
+          <p>The Part 1–3 food journal is part of Foundations 1. On your track, your work lives in Habits and Reflect.</p>
+        </div>
+      </Shell>
+    )
   return (
     <Shell>
       <h1>Journal</h1>
@@ -18,13 +27,13 @@ export default function Journal() {
           .filter((n) => part1Date(n) <= t)
           .map((n) => {
             const e = entry('food', 'day' + n)
-            const meals = (e?.meals || []).filter((x) => x?.food).length
+            const learning = (e?.learning || '').trim()
             return (
               <RowLink
                 key={n}
                 to={'/journal/day/' + n}
                 title={`Day ${n} · ${fmtShort(part1Date(n))}`}
-                sub={meals ? `${meals} meal${meals > 1 ? 's' : ''} logged` : 'Not started'}
+                sub={learning ? '“' + (learning.length > 70 ? learning.slice(0, 70) + '…' : learning) + '”' : e?.ate ? 'In progress' : 'Not started'}
                 done={e?.done}
               />
             )
@@ -97,17 +106,24 @@ function Mindful({ data, set }) {
   )
 }
 
+// Part 1: a two-minute day. What I ate, what I noticed, and one learning.
+// Each day opens with yesterday's learning; Day 10 stars the best ones.
 export function FoodDay() {
   const n = Number(useParams().n)
   const nav = useNavigate()
-  const { data, set, save, status } = useEntryForm('food', 'day' + n, { meals: [{}, {}, {}], ratings: {}, notes: {}, prompts: {} })
-  const meals = data.meals || []
-  const setMeal = (i, k, v) =>
-    set((d) => {
-      const ms = [...(d.meals || [])]
-      ms[i] = { ...ms[i], [k]: v }
-      return { ...d, meals: ms }
-    })
+  const { entry } = useJournal()
+  const old = entry('food', 'day' + n)
+  // Entries saved before the redesign had meal slots; carry their food over.
+  const oldAte = (old?.meals || []).map((x) => x?.food).filter(Boolean).join('\n')
+  const { data, set, save, status } = useEntryForm('food', 'day' + n, { ate: oldAte, noticed: [], noticeNote: '', learning: '', stars: [] })
+  const prev = n > 1 ? (entry('food', 'day' + (n - 1))?.learning || '').trim() : ''
+  const noticed = data.noticed || []
+  const toggle = (c) => set((d) => ({ ...d, noticed: (d.noticed || []).includes(c) ? d.noticed.filter((x) => x !== c) : [...(d.noticed || []), c] }))
+  const learnings = Array.from({ length: 10 }, (_, i) => i + 1)
+    .map((k) => ({ k, text: ((k === n ? data : entry('food', 'day' + k))?.learning || '').trim() }))
+    .filter((x) => x.text)
+  const stars = data.stars || []
+  const toggleStar = (k) => set((d) => ({ ...d, stars: (d.stars || []).includes(k) ? d.stars.filter((x) => x !== k) : [...(d.stars || []), k] }))
   return (
     <Shell back="/journal" title="JOURNAL">
       <div>
@@ -117,22 +133,53 @@ export function FoodDay() {
         </h1>
       </div>
       {n === 1 && <p className="muted">{PART1_INTRO}</p>}
+      {prev && (
+        <div className="card recall">
+          <div className="eyebrow">Yesterday you learned</div>
+          <p className="pre">“{prev}”</p>
+          <p className="muted">Did it show up again today?</p>
+        </div>
+      )}
       <div className="card">
-        {meals.map((meal, i) => (
-          <div className="meal" key={i}>
-            <Field id={`m${i}`} label={`Meal ${i + 1}: food and beverages`} multiline rows={2} value={meal?.food} onChange={(v) => setMeal(i, 'food', v)} />
-            <Field id={`m${i}a`} label="How do you feel after eating?" value={meal?.after} onChange={(v) => setMeal(i, 'after', v)} />
-            <Field id={`m${i}b`} label="2–3 hours later?" value={meal?.later} placeholder="Come back and fill this in later" onChange={(v) => setMeal(i, 'later', v)} />
-          </div>
-        ))}
-        {meals.length < 8 && (
-          <button className="btn ghost" onClick={() => set((d) => ({ ...d, meals: [...(d.meals || []), {}] }))}>
-            Add meal {meals.length + 1}
-          </button>
-        )}
+        <Field id="ate" label="What I ate today" multiline rows={4} placeholder="A list or a sentence is fine. No amounts needed." value={data.ate} onChange={(v) => set({ ate: v })} />
       </div>
-      <DayNotes data={data} set={set} />
-      <Mindful data={data} set={set} />
+      <div className="card">
+        <div style={{ fontWeight: 600 }}>What I noticed</div>
+        <div className="chips">
+          {NOTICE_CHIPS.map((c) => (
+            <button key={c} className="chip" aria-pressed={noticed.includes(c)} onClick={() => toggle(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <Field id="nn" label="Anything to add? (optional)" multiline rows={2} value={data.noticeNote} onChange={(v) => set({ noticeNote: v })} />
+      </div>
+      <div className="card">
+        <div className="eyebrow">Today’s learning</div>
+        <Field id="learning" label={PART1_PROMPTS[n - 1]} multiline rows={3} placeholder="One or two sentences" value={data.learning} onChange={(v) => set({ learning: v })} />
+      </div>
+      {n === 10 && learnings.length > 0 && (
+        <div className="card">
+          <h3>Your 10 days of learnings</h3>
+          <p className="muted">Star the ones that matter most. They go into your Blueprint.</p>
+          {learnings.map(({ k, text }) => (
+            <button
+              key={k}
+              className={'habit' + (stars.includes(k) ? ' on' : '')}
+              aria-pressed={stars.includes(k)}
+              onClick={() => toggleStar(k)}
+            >
+              <span className="check" aria-hidden="true">
+                {stars.includes(k) ? '★' : '☆'}
+              </span>
+              <span style={{ flex: 1, textAlign: 'left' }}>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 13 }}>Day {k}</span>
+                <span style={{ fontSize: 14 }}>{text}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       <SaveBar
         label={data.done ? 'Saved as complete' : `Finish Day ${n}`}
         status={status}

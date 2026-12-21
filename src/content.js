@@ -75,12 +75,72 @@ export const STOPS = [
 
 export const MONTH_STARTS = [PROGRAM.part1, PROGRAM.month2, PROGRAM.month3, PROGRAM.month4]
 
-// Foundations 1 habits are set by the program. Other groups choose their own.
-export const F1_HABITS = {
-  1: ['Sleep 7–9 hours', 'Daily activity 30–60 min'],
-  2: ['Tracking', ''],
-  3: ['Strength training', 'Water'],
-  4: ['', ''],
+// ---- Tracks -----------------------------------------------------------------
+// Each member is on one track (their group). Every new member starts in
+// Foundations 1, the only track that does the Part 1–3 food work and the
+// Blueprint. For each month, a track lists its habits: a name is set by the
+// program, '' means the member chooses that habit.
+const OWN = ['', '']
+export const TRACKS = {
+  'Foundations 1': {
+    food: true,
+    months: { 1: ['Sleep 7–9 hours', 'Daily activity 30–60 min'], 2: ['Tracking', ''], 3: ['Strength training', 'Water'], 4: OWN },
+  },
+  'Foundations 2': {
+    months: { 1: ['3 and 7'], 2: ['Food triggers + game plan'], 3: ['Unpacking tendencies'], 4: OWN },
+  },
+  'Grad Team': { team: true, months: { 1: OWN, 2: OWN, 3: OWN, 4: OWN } },
+  Solo: { months: { 1: OWN, 2: OWN, 3: OWN, 4: OWN } },
+}
+export const presetHabits = (grp, m) => TRACKS[grp]?.months[m] || OWN
+export const hasFoodWork = (grp) => !!TRACKS[grp]?.food
+// Deb (group "Coach") sees every part of the member app.
+export const seesFood = (grp) => hasFoodWork(grp) || grp === 'Coach'
+export const isTeam = (grp) => !!TRACKS[grp]?.team
+
+// How a habit is practiced. 'daily': tap to check in. 'hunger': the "3 and 7"
+// meal log (checks in the day automatically). 'worksheet': a page the member
+// works on during the month.
+const HABIT_KINDS = { '3 and 7': 'hunger', 'Food triggers + game plan': 'worksheet', 'Unpacking tendencies': 'worksheet' }
+export const habitKind = (name) => HABIT_KINDS[name] || 'daily'
+export const HABIT_HELP = {
+  '3 and 7': 'Rate your hunger from 1 to 10 at each meal. Start eating at about a 3 and stop at about a 7.',
+  'Food triggers + game plan': 'Spot the situations that knock you off course, and plan for them ahead of time.',
+  'Unpacking tendencies': 'Overworking, people-pleasing, perfectionism, codependency, fawning: notice which ones drive your choices, and build a game plan.',
+}
+
+// The 1–10 hunger scale for "3 and 7".
+export const HUNGER_SCALE = { 1: 'Starving', 3: 'Hungry', 5: 'Neutral', 7: 'Satisfied', 10: 'Stuffed' }
+
+// Road map wording for tracks without the Part 1–3 food work, keyed by stop date.
+const habitStop = (m) => ({
+  'Grad Team': { detail: `Your team chooses two habits for Month ${m}. Enter them in the app and check in each day.` },
+  Solo: { detail: `Choose your two habits for Month ${m} and check in each day.` },
+})
+const TRACK_STOPS = {
+  [PROGRAM.part1]: {
+    title: 'Month 1 habits begin',
+    'Foundations 2': { detail: 'Month 1 habit: "3 and 7". Rate your hunger from 1 to 10 at each meal. Start eating at about a 3 and stop at about a 7.' },
+    ...habitStop(1),
+  },
+  [PROGRAM.part2]: {
+    title: 'First Accountability Monday',
+    all: { detail: 'Check in with your team. Accountability Mondays continue every Monday through graduation.' },
+  },
+  [PROGRAM.month2]: {
+    'Foundations 2': { detail: 'Month 2 habit: food triggers and a game plan. Spot the situations that knock you off course, and plan for them.' },
+    ...habitStop(2),
+  },
+  [PROGRAM.month3]: {
+    'Foundations 2': { detail: 'Month 3 habit: unpacking tendencies. Overworking, people-pleasing, perfectionism, codependency, fawning: see which ones drive your choices, and build a game plan.' },
+    ...habitStop(3),
+  },
+}
+export function stopFor(stop, grp) {
+  if (hasFoodWork(grp) || grp === 'Coach') return stop
+  const o = TRACK_STOPS[stop.date]
+  if (!o) return stop
+  return { ...stop, ...(o.title ? { title: o.title } : {}), ...(o.all || {}), ...(o[grp] || {}) }
 }
 
 export const GRAD_HABIT_OPTIONS = [
@@ -100,7 +160,24 @@ export const GRAD_HABIT_OPTIONS = [
 
 // ---- Food journals ---------------------------------------------------------
 export const PART1_INTRO =
-  'Use this journal over the next 10 days to record your food and beverage choices and your overall observations. There are up to 6 slots to record what you’ve consumed. You may use all of them, some of them or perhaps even more. Experiment and determine what works best for you.'
+  'For the next 10 days, take two minutes each evening. Jot down what you ate, tap what you noticed, and write one thing you learned. No measuring, no counting. Each day builds on the one before.'
+
+export const NOTICE_CHIPS = ['Hunger', 'Fullness', 'Energy', 'Cravings', 'Digestion', 'Mood', 'Sleep']
+
+// One question a day. Days 1–3 notice, 4–6 look for patterns, 7–9 decide
+// what to test or keep, Day 10 sums up.
+export const PART1_PROMPTS = [
+  'What did you notice about your hunger today?',
+  'When did you feel your best today, and what had you eaten?',
+  'Did anything you ate leave you feeling off? What was it?',
+  'What pattern is starting to show up?',
+  'How did your energy follow your meals today?',
+  'When did cravings show up, and what was going on around them?',
+  'What do you want to test or keep doing tomorrow?',
+  'Which foods are clearly working for you?',
+  'What has surprised you most so far?',
+  'What do you now know about your body that you didn’t know 10 days ago?',
+]
 
 export const PART2_INTRO =
   'Record your Part 2 foods and beverages and your overall observations as you slowly add them back into your diet.'

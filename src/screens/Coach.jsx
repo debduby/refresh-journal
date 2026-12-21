@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { db } from '../data.js'
 import { Shell } from '../ui.jsx'
-import { GROUPS, REFLECTIONS, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, HABIT_PLAN_FIELDS, BADGES } from '../content.js'
+import { GROUPS, hasFoodWork, REFLECTIONS, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, HABIT_PLAN_FIELDS, BADGES } from '../content.js'
 import { today, addDays, diffDays, fmtShort, phaseLabel, toISO } from '../program.js'
 import { sectionsFor } from './Reflect.jsx'
 
@@ -102,7 +102,7 @@ export default function Coach() {
                 </td>
                 <td>{last ? (quietDays === 0 ? 'Today' : quietDays === 1 ? 'Yesterday' : `${quietDays} days ago`) : 'Not yet'}</td>
                 <td>{checksWeek}</td>
-                <td>{p1} of 10</td>
+                <td>{hasFoodWork(p.grp) ? `${p1} of 10` : '—'}</td>
                 <td>{refl}</td>
                 <td>{badges}</td>
               </tr>
@@ -165,6 +165,24 @@ export function CoachMember() {
         )
       })}
 
+      {mine.some((e) => e.kind === 'hunger') && (
+        <>
+          <h2>3 and 7 meal log</h2>
+          <div className="card">
+            {mine
+              .filter((e) => e.kind === 'hunger' && e.data?.meals?.length)
+              .sort((a, b) => (a.key < b.key ? -1 : 1))
+              .map((e) => (
+                <QA
+                  key={e.key}
+                  q={fmtShort(e.key)}
+                  a={e.data.meals.map((x, i) => `Meal ${i + 1}: started at ${x.start}, stopped at ${x.stop}${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
+                />
+              ))}
+          </div>
+        </>
+      )}
+
       {mine.some((e) => e.kind === 'reflection') && <h2>Reflections</h2>}
       {REFLECTIONS.map((r) => {
         const e = get('reflection', r.key)
@@ -215,6 +233,10 @@ function FoodCard({ title, e }) {
   return (
     <div className="card">
       <h3>{title}</h3>
+      {e.ate && <QA q="What I ate" a={e.ate} />}
+      {(e.noticed?.length > 0 || e.noticeNote) && <QA q="What I noticed" a={[(e.noticed || []).join(', '), e.noticeNote].filter(Boolean).join('\n')} />}
+      {e.learning && <QA q="Today’s learning" a={e.learning} />}
+      {e.stars?.length > 0 && <QA q="Starred learnings for the Blueprint" a={'Days ' + [...e.stars].sort((a, b) => a - b).join(', ')} />}
       {(e.meals || []).filter((m) => m?.food).map((m, i) => (
         <QA key={i} q={`Meal ${i + 1}: ${m.food}`} a={[m.after && `After: ${m.after}`, m.later && `2–3 hours later: ${m.later}`].filter(Boolean).join('\n') || '—'} />
       ))}

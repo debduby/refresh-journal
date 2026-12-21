@@ -1,7 +1,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useJournal, useEntryForm } from '../store.jsx'
 import { Shell, RowLink, Field, SaveBar } from '../ui.jsx'
-import { REFLECTIONS, STOPS, BADGES, GRAD_HABIT_OPTIONS, isF1 } from '../content.js'
+import { REFLECTIONS, STOPS, BADGES, GRAD_HABIT_OPTIONS, isF1, stopFor } from '../content.js'
 import { today, openReflections, reflectionOpensOn, fmtShort, currentStop, currentMonth } from '../program.js'
 import { Icon } from '../ui.jsx'
 
@@ -85,6 +85,7 @@ export function Reflection() {
 }
 
 export function RoadMap() {
+  const { profile } = useJournal()
   const t = today()
   const now = currentStop(t)
   return (
@@ -95,7 +96,8 @@ export function RoadMap() {
       </div>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, position: 'relative' }}>
         <div aria-hidden="true" style={{ position: 'absolute', left: 29, top: 10, bottom: 10, width: 14, borderRadius: 7, background: '#8fd3cf' }} />
-        {STOPS.map((s, i) => {
+        {STOPS.map((s0, i) => {
+          const s = stopFor(s0, profile.grp)
           const past = i < now
           const isNow = i === now
           return (

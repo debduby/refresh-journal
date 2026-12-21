@@ -37,24 +37,21 @@ export function JournalProvider({ profile, isCoach, children }) {
     await db.saveEntry(kind, key, data)
   }, [])
 
-  const toggleCheck = useCallback(
-    async (day, habit) => {
-      const k = day + '/' + habit
-      const on = !checks[k]
-      setChecks((s) => {
-        const n = { ...s }
-        if (on) n[k] = true
-        else delete n[k]
-        return n
-      })
-      try {
-        await db.setCheck(day, habit, on)
-      } catch (err) {
-        setError('Could not save that check-in. ' + (err.message || ''))
-      }
-    },
-    [checks],
-  )
+  const setCheck = useCallback(async (day, habit, on) => {
+    const k = day + '/' + habit
+    setChecks((s) => {
+      const n = { ...s }
+      if (on) n[k] = true
+      else delete n[k]
+      return n
+    })
+    try {
+      await db.setCheck(day, habit, on)
+    } catch (err) {
+      setError('Could not save that check-in. ' + (err.message || ''))
+    }
+  }, [])
+  const toggleCheck = useCallback((day, habit) => setCheck(day, habit, !checks[day + '/' + habit]), [checks, setCheck])
 
   const toggleBadge = useCallback(
     async (badge, month) => {
@@ -84,6 +81,7 @@ export function JournalProvider({ profile, isCoach, children }) {
     entry,
     saveEntry,
     toggleCheck,
+    setCheck,
     toggleBadge,
     saveProfile,
     ready,

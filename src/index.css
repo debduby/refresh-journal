@@ -146,3 +146,13 @@ tr.quiet { background: var(--warn-bg); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .stat .v { font-family: Montserrat, sans-serif; font-weight: 700; font-size: 30px; }
 .answer { border-top: 1px solid #d5efed; padding-top: 10px; }
+
+/* 1–10 scale ("3 and 7" hunger log) */
+.scale10 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.scale10 button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 8px 0 4px; min-height: 52px; border-radius: 10px; border: 1px solid var(--teal); background: var(--white); color: var(--ink); font-weight: 700; font-size: 15px; }
+.scale10 button small { font-size: 8.5px; font-weight: 500; line-height: 1.1; color: var(--muted, #557); }
+.scale10 button[aria-pressed='true'] { background: var(--teal); color: var(--white); }
+.scale10 button[aria-pressed='true'] small { color: var(--white); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--aqua); color: var(--teal-dark); }
+.tag.good { background: var(--teal); color: var(--white); }
+.recall { border-left: 4px solid var(--clay); }
