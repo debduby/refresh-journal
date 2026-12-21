@@ -15,8 +15,14 @@ export const addDays = (s, n) => {
 export const diffDays = (a, b) => Math.round((fromISO(a) - fromISO(b)) / 86400000)
 
 // `?today=2027-01-17` previews the app as of another date (for testing and demos).
+// `?test` turns on tester mode at today's date (or the program's first day).
 export function today() {
-  const q = new URLSearchParams(window.location.search).get('today')
+  const params = new URLSearchParams(window.location.search)
+  if (params.has('test') && !sessionStorage.getItem('refresh-today')) {
+    const real = toISO(new Date())
+    sessionStorage.setItem('refresh-today', real < PROGRAM.welcomeWeek ? PROGRAM.welcomeWeek : real)
+  }
+  const q = params.get('today')
   if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) {
     sessionStorage.setItem('refresh-today', q)
     return q

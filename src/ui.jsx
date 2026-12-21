@@ -1,7 +1,8 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useJournal } from './store.jsx'
 import { DEMO, db } from './data.js'
-import { presetHabits, habitKind, seesFood } from './content.js'
+import { presetHabits, habitKind, seesFood, GROUPS, STOPS, stopFor } from './content.js'
+import { today, addDays, fmtShort, fmtDow, part1Date } from './program.js'
 
 export function Shell({ children, back, wide, title }) {
   const { isCoach, profile } = useJournal()
@@ -9,20 +10,7 @@ export function Shell({ children, back, wide, title }) {
   return (
     <div className={'app' + (wide ? ' wide' : '')}>
       {DEMO && <div className="demo">Demo mode: entries are saved in this browser only.</div>}
-      {sessionStorage.getItem('refresh-today') && (
-        <div className="demo">
-          Beta preview: showing the journal as of {sessionStorage.getItem('refresh-today')}.{' '}
-          <button
-            style={{ background: 'none', border: 0, textDecoration: 'underline', fontSize: 12, padding: 0, color: 'inherit' }}
-            onClick={() => {
-              sessionStorage.removeItem('refresh-today')
-              window.location.href = '/'
-            }}
-          >
-            Back to today
-          </button>
-        </div>
-      )}
+      {sessionStorage.getItem('refresh-today') && <TestPanel />}
       <header className="topbar">
         {back ? (
           <button onClick={() => (window.history.length > 1 ? nav(-1) : nav(back))}>‹ Back</button>
@@ -56,6 +44,70 @@ export function Shell({ children, back, wide, title }) {
           <NavLink to="/reflect">Reflect</NavLink>
         </nav>
       )}
+    </div>
+  )
+}
+
+// Tester mode (turn on with ?test, or ?today=YYYY-MM-DD): move through the
+// semester day by day and switch groups, to try every part of the app.
+// Only changes what this tester sees; members are unaffected.
+function TestPanel() {
+  const { profile, isCoach, saveProfile } = useJournal()
+  const t = today()
+  const go = (d) => {
+    sessionStorage.setItem('refresh-today', d)
+    window.location.href = window.location.pathname
+  }
+  const jumps = [
+    ...STOPS.map((x) => ({ d: x.date, label: `${fmtShort(x.date)}: ${stopFor(x, profile.grp).title}` })),
+    ...(seesFood(profile.grp) ? [2, 5, 10] : []).map((n) => ({ d: part1Date(n), label: `${fmtShort(part1Date(n))}: Part 1, Day ${n}` })),
+  ].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
+  const groups = isCoach || profile.grp === 'Coach' ? [...GROUPS, 'Coach'] : GROUPS
+  const sel = { fontSize: 13, padding: '4px 6px', borderRadius: 8, border: '1px solid #b98a6e', background: '#fff', color: 'inherit', maxWidth: '100%' }
+  const btn = { ...sel, padding: '4px 10px', fontWeight: 700 }
+  return (
+    <div className="demo testpanel" role="region" aria-label="Tester controls">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <strong>Tester</strong>
+        <button style={btn} aria-label="Previous day" onClick={() => go(addDays(t, -1))}>‹</button>
+        <span style={{ fontWeight: 700, minWidth: 82, textAlign: 'center' }}>{fmtDow(t)} {fmtShort(t)}</span>
+        <button style={btn} aria-label="Next day" onClick={() => go(addDays(t, 1))}>›</button>
+        <button style={btn} aria-label="Next week" onClick={() => go(addDays(t, 7))}>+1 wk</button>
+        <button
+          style={{ ...btn, background: 'none', border: 0, textDecoration: 'underline', fontWeight: 400 }}
+          onClick={() => {
+            sessionStorage.removeItem('refresh-today')
+            window.location.href = '/'
+          }}
+        >
+          Exit
+        </button>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
+        <select aria-label="Jump to a date" style={sel} value="" onChange={(e) => e.target.value && go(e.target.value)}>
+          <option value="">Jump to…</option>
+          {jumps.map((j) => (
+            <option key={j.d + j.label} value={j.d}>
+              {j.label}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="View as group"
+          style={sel}
+          value={profile.grp}
+          onChange={async (e) => {
+            await saveProfile({ grp: e.target.value })
+            window.location.href = window.location.pathname
+          }}
+        >
+          {groups.map((g) => (
+            <option key={g} value={g}>
+              As {g}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   )
 }

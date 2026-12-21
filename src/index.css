@@ -136,6 +136,7 @@ label { font-weight: 600; font-size: 15px; line-height: 1.4; display: block; }
 
 .error { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 12px; font-size: 14px; }
 .demo { background: var(--clay); color: #3d2417; font-size: 12px; text-align: center; padding: 6px; }
+.testpanel { position: sticky; top: 0; z-index: 30; padding: 8px; font-size: 13px; }
 
 /* Coach view */
 table { width: 100%; border-collapse: collapse; }
