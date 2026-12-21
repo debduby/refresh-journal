@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { db } from './data.js'
+import { db, MISCONFIGURED } from './data.js'
 import { JournalProvider, useJournal } from './store.jsx'
 import { SignIn, Onboard } from './screens/Auth.jsx'
 import Today from './screens/Today.jsx'
@@ -27,6 +27,13 @@ export default function App() {
     refresh()
   }, [refresh])
 
+  if (MISCONFIGURED)
+    return (
+      <p className="error" style={{ margin: 24 }}>
+        The journal isn’t connected to its database. In Netlify, add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY under
+        Environment variables, then redeploy.
+      </p>
+    )
   if (state.loading) return <p style={{ padding: 24 }}>Loading…</p>
   if (state.error) return <p className="error" style={{ margin: 24 }}>Something went wrong: {state.error}</p>
   if (!state.signedIn) return <SignIn onDone={refresh} />

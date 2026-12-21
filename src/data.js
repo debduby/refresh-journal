@@ -4,8 +4,11 @@ import { createClient } from '@supabase/supabase-js'
 // in demo mode, saving to this browser only, so it can be tried before setup.
 const URL = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
-export const DEMO = !URL || !KEY
-export const supabase = DEMO ? null : createClient(URL, KEY)
+const LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+// The live site must never fall back to demo mode silently: show an error instead.
+export const MISCONFIGURED = (!URL || !KEY) && !LOCAL
+export const DEMO = (!URL || !KEY) && LOCAL
+export const supabase = URL && KEY ? createClient(URL, KEY) : null
 
 // ---------------------------------------------------------------------------
 // Demo backend: localStorage
