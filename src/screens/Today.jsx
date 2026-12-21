@@ -4,7 +4,7 @@ import { useJournal } from '../store.jsx'
 import { Shell, RowLink, habitsFor } from '../ui.jsx'
 import { PROGRAM, STOPS } from '../content.js'
 import {
-  today, fmtLong, fmtShort, phaseLabel, currentMonth, part1Day, part2Open, blueprintOpen,
+  today, fmtLong, fmtShort, phaseLabel, programDay, currentMonth, part1Day, part2Open, blueprintOpen,
   openReflections, currentStop, diffDays, fromISO,
 } from '../program.js'
 
@@ -27,8 +27,7 @@ export default function Today() {
   const total = diffDays(PROGRAM.end, PROGRAM.welcomeWeek)
   const pct = Math.max(0, Math.min(100, Math.round((diffDays(t, PROGRAM.welcomeWeek) / total) * 100)))
   const next = STOPS[stopIdx + 1]
-  // The 14 weeks count from Part 1 (Jan 15); graduation week shows as Week 14.
-  const weekNum = Math.min(14, Math.floor(diffDays(t, PROGRAM.part1) / 7) + 1)
+  const day = programDay(t)
 
   const habits = habitsFor(profile, entry, m)
   const doneToday = habits.filter((h) => checks[t + '/' + h]).length
@@ -52,7 +51,7 @@ export default function Today() {
 
       <Link to="/map" className="strip" aria-label="Open the road map">
         <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 600 }}>
-          <span>{t >= PROGRAM.part1 && t < PROGRAM.end ? `Week ${weekNum} of 14 · ${phaseLabel(t)}` : phaseLabel(t)}</span>
+          <span>{day >= 1 && t < PROGRAM.end ? `Week ${Math.floor((day - 1) / 7) + 1} · ${phaseLabel(t)}` : phaseLabel(t)}</span>
           <span style={{ color: 'var(--teal)' }}>Road map ›</span>
         </span>
         <span className="bar" aria-hidden="true">
@@ -117,7 +116,7 @@ function Takeover({ stop, first, onClose, name }) {
           {stop.title}
         </h1>
         <p className="pre">{stop.detail}</p>
-        {first && <p>Your road map shows the whole 14-week journey. Each day, this app shows you just what’s due today.</p>}
+        {first && <p>Your road map shows the whole 15-week journey. Each day, this app shows you just what’s due today.</p>}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button className="btn" onClick={onClose} autoFocus>
             Let’s go
