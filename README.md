@@ -39,5 +39,5 @@ npm install
 npm run dev
 ```
 
-Without a `.env` file the app runs in **demo mode** and saves to the browser
+Locally, without a `.env` file, the app runs in **demo mode** and saves to the browser
 only. Add `?today=2027-01-17` to any address to see the app as of another date.
