@@ -2,8 +2,14 @@ import { createClient } from '@supabase/supabase-js'
 
 // With Supabase settings the app uses the real database. Without them it runs
 // in demo mode, saving to this browser only, so it can be tried before setup.
-const URL = import.meta.env.VITE_SUPABASE_URL
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+// Trim stray spaces, and treat a value with non-ASCII characters (like a pasted
+// placeholder "…") as missing so the setup error shows instead of a cryptic one.
+const clean = (v) => {
+  const x = (v || '').trim()
+  return /^[\x21-\x7e]+$/.test(x) ? x : ''
+}
+const URL = clean(import.meta.env.VITE_SUPABASE_URL)
+const KEY = clean(import.meta.env.VITE_SUPABASE_ANON_KEY)
 const LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 // The live site must never fall back to demo mode silently: show an error instead.
 export const MISCONFIGURED = (!URL || !KEY) && !LOCAL
