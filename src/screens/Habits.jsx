@@ -316,14 +316,18 @@ export function HabitPlan() {
         <div className="card">
           {open.length === slots.length && <p className="muted">Write in your own habits for Month {month}. You’ll check them in each day.</p>}
           {month === 4 && <p className="muted">Month 4: review any habits from Months 1–3, or choose new ones.</p>}
-          <div style={{ fontWeight: 600 }}>Need ideas? Tap to choose</div>
-          <div className="chips">
-            {GRAD_HABIT_OPTIONS.map((o) => (
-              <button key={o} className="chip" aria-pressed={picks.includes(o)} onClick={() => togglePick(o)}>
-                {o}
-              </button>
-            ))}
-          </div>
+          {profile.grp !== 'Indie' && (
+            <>
+              <div style={{ fontWeight: 600 }}>Need ideas? Tap to choose</div>
+              <div className="chips">
+                {GRAD_HABIT_OPTIONS.map((o) => (
+                  <button key={o} className="chip" aria-pressed={picks.includes(o)} onClick={() => togglePick(o)}>
+                    {o}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           {open.map((x) => (
             <Field
               key={x.key}

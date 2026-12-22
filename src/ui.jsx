@@ -1,11 +1,11 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useJournal } from './store.jsx'
 import { DEMO, db } from './data.js'
-import { presetHabits, habitKind, seesFood, GROUPS, STOPS, stopFor } from './content.js'
+import { presetHabits, habitKind, GROUPS, STOPS, stopFor } from './content.js'
 import { today, addDays, fmtShort, fmtDow, part1Date } from './program.js'
 
 export function Shell({ children, back, wide, title }) {
-  const { isCoach, profile } = useJournal()
+  const { isCoach } = useJournal()
   const nav = useNavigate()
   return (
     <div className={'app' + (wide ? ' wide' : '')}>
@@ -40,7 +40,7 @@ export function Shell({ children, back, wide, title }) {
             Today
           </NavLink>
           <NavLink to="/habits">Habits</NavLink>
-          {seesFood(profile.grp) && <NavLink to="/journal">Journal</NavLink>}
+          <NavLink to="/journal">Journal</NavLink>
           <NavLink to="/reflect">Reflect</NavLink>
         </nav>
       )}
@@ -52,7 +52,7 @@ export function Shell({ children, back, wide, title }) {
 // semester day by day and switch groups, to try every part of the app.
 // Only changes what this tester sees; members are unaffected.
 function TestPanel() {
-  const { profile, isCoach, saveProfile } = useJournal()
+  const { profile, isCoach, saveProfile, foodParts } = useJournal()
   const t = today()
   const go = (d) => {
     sessionStorage.setItem('refresh-today', d)
@@ -60,7 +60,7 @@ function TestPanel() {
   }
   const jumps = [
     ...STOPS.map((x) => ({ d: x.date, label: `${fmtShort(x.date)}: ${stopFor(x, profile.grp).title}` })),
-    ...(seesFood(profile.grp) ? [2, 5, 10] : []).map((n) => ({ d: part1Date(n), label: `${fmtShort(part1Date(n))}: Part 1, Day ${n}` })),
+    ...(foodParts ? [2, 5, 10] : []).map((n) => ({ d: part1Date(n), label: `${fmtShort(part1Date(n))}: Part 1, Day ${n}` })),
   ].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
   const groups = isCoach || profile.grp === 'Coach' ? [...GROUPS, 'Coach'] : GROUPS
   const sel = { fontSize: 13, padding: '4px 6px', borderRadius: 8, border: '1px solid #b98a6e', background: '#fff', color: 'inherit', maxWidth: '100%' }

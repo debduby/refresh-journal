@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useJournal } from '../store.jsx'
 import { Shell, RowLink, habitsFor } from '../ui.jsx'
-import { PROGRAM, STOPS, stopFor, seesFood, habitKind } from '../content.js'
+import { PROGRAM, STOPS, stopFor, habitKind, INTEGRITY_OPTIONS, INTEGRITY_WHERE } from '../content.js'
+import { FoodChoice } from './Journal.jsx'
 import {
   today, fmtLong, fmtShort, phaseLabel, programDay, currentMonth, part1Day, part2Open, blueprintOpen,
-  openReflections, currentStop, diffDays, fromISO,
+  openReflections, currentStop, diffDays, fromISO, addDays,
 } from '../program.js'
 
 const SEEN = 'refresh-seen-stop'
 
 export default function Today() {
   const j = useJournal()
-  const { profile, entry, checks } = j
-  const food = seesFood(profile.grp)
+  const { profile, entry, checks, foodParts } = j
+  const food = foodParts === 3
   const t = today()
   const m = currentMonth(t)
   const stopIdx = currentStop(t)
@@ -35,12 +36,12 @@ export default function Today() {
   const hunger = all.find((h) => habitKind(h) === 'hunger')
   const hungerMeals = hunger ? entry('hunger', t)?.meals?.length || 0 : 0
   const doneToday = habits.filter((h) => checks[t + '/' + h]).length
-  const p1 = food ? part1Day(t) : null
+  const p1 = foodParts >= 1 ? part1Day(t) : null
   const p1Entry = p1 ? entry('food', 'day' + p1) : null
   const plan = m ? entry('habits', 'm' + m) : null
   const reflections = openReflections(t).filter((r) => !entry('reflection', r.key)?.done)
   const part2Count = Array.from({ length: 10 }, (_, i) => entry('part2', 'food' + (i + 1))).filter((x) => x?.food).length
-  const inPart2 = food && part2Open(t) && t < PROGRAM.month2
+  const inPart2 = foodParts >= 2 && part2Open(t) && t < PROGRAM.month2
 
   return (
     <Shell>
@@ -79,13 +80,8 @@ export default function Today() {
         </div>
       )}
 
-      {t >= PROGRAM.part2 && t <= PROGRAM.end && fromISO(t).getDay() === 1 && (
-        <div className="card">
-          <div className="eyebrow">Today</div>
-          <h3>Accountability Monday</h3>
-          <p className="muted">Check in with your team today.</p>
-        </div>
-      )}
+      {!food && !entry('settings', 'food') && t < PROGRAM.part2 && <FoodChoice />}
+      <Accountability t={t} />
       {p1 && (
         <RowLink
           to={'/journal/day/' + p1}
@@ -125,6 +121,51 @@ export default function Today() {
       {m > 0 && <RowLink to="/badges" title="Badges and certificate" sub={`${Object.keys(j.badges).length} earned`} />}
       <p className="muted">Your entries are private to you and Deb.</p>
     </Shell>
+  )
+}
+
+// Accountability Monday, and Integrity Tuesday for anyone who missed it.
+function Accountability({ t }) {
+  const { entry, saveEntry } = useJournal()
+  if (t < PROGRAM.part2 || t > PROGRAM.end) return null
+  const dow = fromISO(t).getDay()
+  if (dow === 1) {
+    const posted = entry('accountability', t)?.posted
+    return (
+      <div className="card">
+        <div className="eyebrow">Today</div>
+        <h3>Accountability Monday</h3>
+        <p className="muted">Post your check-in with your team today.</p>
+        <button className={'habit' + (posted ? ' on' : '')} aria-pressed={!!posted} onClick={() => saveEntry('accountability', t, { posted: !posted })}>
+          <span className="check" aria-hidden="true">
+            {posted ? '✓' : ''}
+          </span>
+          <span style={{ fontWeight: 600, fontSize: 15 }}>I posted my check-in</span>
+        </button>
+      </div>
+    )
+  }
+  if (dow !== 2) return null
+  const monday = addDays(t, -1)
+  if (monday < PROGRAM.part2 || entry('accountability', monday)?.posted) return null
+  const done = entry('integrity', t)?.choice
+  return (
+    <div className="card" style={{ borderLeft: '4px solid var(--clay)' }}>
+      <div className="eyebrow">Today</div>
+      <h3>Integrity Tuesday</h3>
+      <p className="muted">Missed yesterday’s Accountability Monday post? Do one of these today. {INTEGRITY_WHERE}</p>
+      {INTEGRITY_OPTIONS.map((o) => (
+        <button key={o} className={'habit' + (done === o ? ' on' : '')} aria-pressed={done === o} onClick={() => saveEntry('integrity', t, { choice: done === o ? '' : o })}>
+          <span className="check" aria-hidden="true">
+            {done === o ? '✓' : ''}
+          </span>
+          <span style={{ fontWeight: 600, fontSize: 15, textAlign: 'left' }}>{o}</span>
+        </button>
+      ))}
+      <button className="btn ghost" onClick={() => saveEntry('accountability', monday, { posted: true })}>
+        I did post yesterday
+      </button>
+    </div>
   )
 }
 

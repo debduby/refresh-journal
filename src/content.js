@@ -46,7 +46,7 @@ export const STOPS = [
     date: PROGRAM.part2,
     label: 'Mon 1/25',
     title: 'Part 2 begins',
-    detail: 'First Accountability Monday check-in. They continue every Monday through graduation.\nYour Part 2 journal opens for adding foods back.',
+    detail: 'First Accountability Monday check-in. They continue every Monday through graduation.\nMissed a Monday post? Integrity Tuesday is the next day.\nYour Part 2 journal opens for adding foods back.',
   },
   {
     date: PROGRAM.month2,
@@ -102,6 +102,25 @@ export const presetHabits = (grp, m) => TRACKS[grp]?.months[m] || OWN
 export const hasFoodWork = (grp) => !!TRACKS[grp]?.food
 // Deb (group "Coach") sees every part of the member app.
 export const seesFood = (grp) => hasFoodWork(grp) || grp === 'Coach'
+// How much of the food work a member does: 3 = Parts 1–3 and the Blueprint
+// (Foundations 1). Other tracks can opt in to 1 (Part 1 only) or 2 (Parts 1
+// and 2), saved in their 'settings/food' entry; 0 = habits only.
+export const foodPartsFor = (grp, chosen) => (seesFood(grp) ? 3 : Number(chosen) || 0)
+export const FOOD_CHOICES = [
+  [0, 'No thanks', 'Stay with my habits'],
+  [1, 'Part 1', 'The 10-day reset, Jan 15–24'],
+  [2, 'Parts 1 and 2', 'The 10-day reset, then adding foods back, Jan 15–Feb 14'],
+]
+
+// ---- Accountability Monday and Integrity Tuesday ---------------------------
+// Integrity Tuesday starts the day after the first Accountability Monday. It's
+// for members who missed their Monday post: they do one of these instead.
+export const INTEGRITY_OPTIONS = [
+  'Donate to a charity of my choice and post the receipt',
+  'Share a recipe I love',
+  'Share a life hack that helps everyone',
+]
+export const INTEGRITY_WHERE = 'Post it on the main page of the REFRESH Mighty Networks group.'
 export const isTeam = (grp) => !!TRACKS[grp]?.team
 
 // How a habit is practiced. 'daily': tap to check in. 'hunger': the "3 and 7"
@@ -131,7 +150,7 @@ const TRACK_STOPS = {
   },
   [PROGRAM.part2]: {
     title: 'First Accountability Monday',
-    all: { detail: 'Check in with your team. Accountability Mondays continue every Monday through graduation.' },
+    all: { detail: 'Check in with your team. Accountability Mondays continue every Monday through graduation.\nMissed a Monday post? Integrity Tuesday is the next day.' },
   },
   [PROGRAM.month2]: {
     'Foundations 2': { detail: 'Month 2 habit: food triggers and a game plan. Spot the situations that knock you off course, and plan for them.' },

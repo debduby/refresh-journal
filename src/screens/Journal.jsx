@@ -1,27 +1,55 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useJournal, useEntryForm } from '../store.jsx'
 import { Shell, RowLink, Field, Rating, SaveBar } from '../ui.jsx'
-import { PART1_INTRO, PART1_PROMPTS, NOTICE_CHIPS, PART2_INTRO, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, PROGRAM, seesFood } from '../content.js'
+import { PART1_INTRO, PART1_PROMPTS, NOTICE_CHIPS, PART2_INTRO, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, PROGRAM, FOOD_CHOICES } from '../content.js'
 import { today, part1Date, fmtLong, fmtShort, part1Open, part2Open, blueprintOpen } from '../program.js'
 
+// Foundations 2, Grad Team and Indie members can opt in to Part 1, or
+// Parts 1 and 2. Foundations 1 always does all of it.
+export function FoodChoice() {
+  const { entry, saveEntry, profile } = useJournal()
+  const chosen = entry('settings', 'food')
+  const parts = Number(chosen?.parts) || 0
+  return (
+    <div className="card">
+      <div className="eyebrow">Optional for {profile.grp}</div>
+      <h3>Join the food reset?</h3>
+      <p className="muted">Foundations 1 does the food work. You can choose to do it too.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {FOOD_CHOICES.map(([n, label, sub]) => (
+          <button
+            key={n}
+            className={'habit' + (chosen && parts === n ? ' on' : '')}
+            aria-pressed={!!chosen && parts === n}
+            onClick={() => saveEntry('settings', 'food', { parts: n })}
+          >
+            <span className="check" aria-hidden="true">
+              {chosen && parts === n ? '✓' : ''}
+            </span>
+            <span style={{ flex: 1, textAlign: 'left' }}>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{label}</span>
+              <span style={{ fontSize: 13 }}>{sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="muted">You can change this any time.</p>
+    </div>
+  )
+}
+
 export default function Journal() {
-  const { entry, profile } = useJournal()
+  const { entry, foodParts } = useJournal()
   const t = today()
   const days = Array.from({ length: 10 }, (_, i) => i + 1)
-  if (!seesFood(profile.grp))
-    return (
-      <Shell>
-        <h1>Journal</h1>
-        <div className="card">
-          <p>The Part 1–3 food journal is part of Foundations 1. On your track, your work lives in Habits and Reflect.</p>
-        </div>
-      </Shell>
-    )
   return (
     <Shell>
       <h1>Journal</h1>
+      {foodParts < 3 && <FoodChoice />}
+      {foodParts === 0 && <p className="muted">On your track, your work lives in Habits and Reflect.</p>}
+      {foodParts >= 1 && (
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <h2>Part 1 Blueprint journal</h2>
+        <h2>{foodParts === 3 ? 'Part 1 Blueprint journal' : 'Part 1 journal'}</h2>
         {!part1Open(t) && <p className="muted">Opens {fmtLong(PROGRAM.part1)}.</p>}
         {days
           .filter((n) => part1Date(n) <= t)
@@ -39,6 +67,8 @@ export default function Journal() {
             )
           })}
       </section>
+      )}
+      {foodParts >= 2 && (
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2>Part 2: adding foods back</h2>
         {!part2Open(t) ? (
@@ -52,6 +82,8 @@ export default function Journal() {
           })
         )}
       </section>
+      )}
+      {foodParts === 3 && (
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2>My Blueprint</h2>
         {blueprintOpen(t) || part2Open(t) ? (
@@ -60,6 +92,7 @@ export default function Journal() {
           <p className="muted">Opens during Part 2.</p>
         )}
       </section>
+      )}
     </Shell>
   )
 }
@@ -111,7 +144,7 @@ function Mindful({ data, set }) {
 export function FoodDay() {
   const n = Number(useParams().n)
   const nav = useNavigate()
-  const { entry } = useJournal()
+  const { entry, foodParts } = useJournal()
   const old = entry('food', 'day' + n)
   // Entries saved before the redesign had meal slots; carry their food over.
   const oldAte = (old?.meals || []).map((x) => x?.food).filter(Boolean).join('\n')
@@ -161,7 +194,9 @@ export function FoodDay() {
       {n === 10 && learnings.length > 0 && (
         <div className="card">
           <h3>Your 10 days of learnings</h3>
-          <p className="muted">Star the ones that matter most. They go into your Blueprint.</p>
+          <p className="muted">
+            Star the ones that matter most. {foodParts === 3 ? 'They go into your Blueprint.' : 'They’ll be on your Key Insights page at graduation.'}
+          </p>
           {learnings.map(({ k, text }) => (
             <button
               key={k}

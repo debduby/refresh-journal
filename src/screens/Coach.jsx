@@ -104,7 +104,7 @@ export default function Coach() {
                 </td>
                 <td>{last ? (quietDays === 0 ? 'Today' : quietDays === 1 ? 'Yesterday' : `${quietDays} days ago`) : 'Not yet'}</td>
                 <td>{checksWeek}</td>
-                <td>{hasFoodWork(p.grp) ? `${p1} of 10` : '—'}</td>
+                <td>{hasFoodWork(p.grp) || p1 ? `${p1} of 10` : '—'}</td>
                 <td>{refl}</td>
                 <td>{badges}</td>
               </tr>
@@ -180,6 +180,21 @@ export function CoachMember() {
                   q={fmtShort(e.key)}
                   a={e.data.meals.map((x, i) => `Meal ${i + 1}: started at ${x.start}, stopped at ${x.stop}${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
                 />
+              ))}
+          </div>
+        </>
+      )}
+
+      {mine.some((e) => e.kind === 'accountability' || e.kind === 'integrity' || e.kind === 'settings') && (
+        <>
+          <h2>Accountability</h2>
+          <div className="card">
+            {get('settings', 'food') && <QA q="Food reset" a={['Not doing it', 'Part 1', 'Parts 1 and 2'][get('settings', 'food').parts] || '—'} />}
+            {mine
+              .filter((e) => (e.kind === 'accountability' && e.data?.posted) || (e.kind === 'integrity' && e.data?.choice))
+              .sort((a, b) => (a.key < b.key ? -1 : 1))
+              .map((e) => (
+                <QA key={e.kind + e.key} q={fmtShort(e.key) + (e.kind === 'accountability' ? ': Accountability Monday' : ': Integrity Tuesday')} a={e.kind === 'accountability' ? 'Posted' : e.data.choice} />
               ))}
           </div>
         </>

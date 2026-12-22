@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { db } from './data.js'
+import { foodPartsFor } from './content.js'
 
 // Holds the signed-in member's whole journal in memory. 4 months of one
 // person's entries is small, and it keeps every screen instant.
@@ -73,6 +74,7 @@ export function JournalProvider({ profile, isCoach, children }) {
   }, [])
 
   const value = {
+    foodParts: foodPartsFor(prof.grp, entries['settings/food']?.data?.parts),
     profile: prof,
     isCoach,
     entries,
