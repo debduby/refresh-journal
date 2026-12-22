@@ -107,9 +107,9 @@ export const seesFood = (grp) => hasFoodWork(grp) || grp === 'Coach'
 // and 2), saved in their 'settings/food' entry; 0 = habits only.
 export const foodPartsFor = (grp, chosen) => (seesFood(grp) ? 3 : Number(chosen) || 0)
 export const FOOD_CHOICES = [
-  [0, 'No thanks', 'Stay with my habits'],
   [1, 'Part 1', 'The 10-day reset, Jan 15–24'],
   [2, 'Parts 1 and 2', 'The 10-day reset, then adding foods back, Jan 15–Feb 14'],
+  [0, 'No thanks', 'I’m focusing on my habits'],
 ]
 
 // ---- Accountability Monday and Integrity Tuesday ---------------------------

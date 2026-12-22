@@ -13,8 +13,7 @@ export function FoodChoice() {
   return (
     <div className="card">
       <div className="eyebrow">Optional for {profile.grp}</div>
-      <h3>Join the food reset?</h3>
-      <p className="muted">Foundations 1 does the food work. You can choose to do it too.</p>
+      <h3>Choose your own path</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {FOOD_CHOICES.map(([n, label, sub]) => (
           <button
