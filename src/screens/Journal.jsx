@@ -27,7 +27,7 @@ export function FoodChoice() {
             </span>
             <span style={{ flex: 1, textAlign: 'left' }}>
               <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{label}</span>
-              <span style={{ fontSize: 13 }}>{sub}</span>
+              {sub && <span style={{ fontSize: 13 }}>{sub}</span>}
             </span>
           </button>
         ))}
