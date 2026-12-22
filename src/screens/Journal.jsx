@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useJournal, useEntryForm } from '../store.jsx'
 import { Shell, RowLink, Field, Rating, SaveBar } from '../ui.jsx'
 import { PART1_INTRO, PART1_PROMPTS, NOTICE_CHIPS, PART2_INTRO, DAY_NOTES, MINDFUL_PROMPTS, BLUEPRINT_QUESTIONS, PROGRAM, FOOD_CHOICES } from '../content.js'
-import { today, part1Date, fmtLong, fmtShort, part1Open, part2Open, blueprintOpen } from '../program.js'
+import { today, part1Date, fmtLong, fmtShort, part1Open, part2Open, blueprintOpen, addDays } from '../program.js'
 
 // Foundations 2, Grad Team and Indie members can opt in to Part 1, or
 // Parts 1 and 2. Foundations 1 always does all of it.
@@ -10,6 +10,18 @@ export function FoodChoice() {
   const { entry, saveEntry, profile } = useJournal()
   const chosen = entry('settings', 'food')
   const parts = Number(chosen?.parts) || 0
+  // Members commit to a path: the choice locks when Part 1 starts.
+  const locked = today() >= PROGRAM.part1
+  if (locked) {
+    const label = FOOD_CHOICES.find(([n]) => n === parts)?.[1]
+    return (
+      <div className="card">
+        <div className="eyebrow">Your path</div>
+        <h3>{parts ? label : 'Habits only'}</h3>
+        <p className="muted">Paths were chosen by {fmtLong(addDays(PROGRAM.part1, -1))}. Talk to Deb if you need to change yours.</p>
+      </div>
+    )
+  }
   return (
     <div className="card">
       <div className="eyebrow">Optional for {profile.grp}</div>
@@ -32,7 +44,7 @@ export function FoodChoice() {
           </button>
         ))}
       </div>
-      <p className="muted">You can change this any time.</p>
+      <p className="muted">Choose by {fmtLong(addDays(PROGRAM.part1, -1))}. Your path is set once Part 1 begins.</p>
     </div>
   )
 }

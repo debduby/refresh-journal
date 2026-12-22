@@ -80,7 +80,7 @@ export default function Today() {
         </div>
       )}
 
-      {!food && !entry('settings', 'food') && t < PROGRAM.part2 && <FoodChoice />}
+      {!food && !entry('settings', 'food') && t < PROGRAM.part1 && <FoodChoice />}
       <Accountability t={t} />
       {p1 && (
         <RowLink
