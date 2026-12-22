@@ -112,6 +112,7 @@ export default function Coach() {
           </tbody>
         </table>
       </div>
+      <Feedback d={d} />
       <div className="card">
         <div className="eyebrow">Answers side by side</div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -263,6 +264,44 @@ function FoodCard({ title, e }) {
         {DAY_NOTES.map((l) => (e.ratings?.[l] || e.notes?.[l] ? `${l}: ${e.ratings?.[l] ?? '–'}/5${e.notes?.[l] ? ' (' + e.notes[l] + ')' : ''}` : null)).filter(Boolean).join(' · ')}
       </p>
       {MINDFUL_PROMPTS.map((q, i) => e.prompts?.[i] && <QA key={i} q={q} a={e.prompts[i]} />)}
+    </div>
+  )
+}
+
+// Beta testers' "Send app feedback" notes, newest first.
+function Feedback({ d }) {
+  const notes = d.entries.filter((e) => e.kind === 'feedback' && e.data?.text).sort((a, b) => (a.key < b.key ? 1 : -1))
+  if (!notes.length) return null
+  const who = (id) => d.profiles.find((p) => p.id === id)
+  const download = () => {
+    const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+    const lines = [['sent', 'tester', 'email', 'viewing as', 'app date', 'screen', 'note'].map(esc).join(',')]
+    for (const e of notes) {
+      const p = who(e.user_id)
+      lines.push([e.key, p?.name, p?.email, e.data.grp, e.data.asOf, e.data.page, e.data.text].map(esc).join(','))
+    }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }))
+    a.download = 'refresh-app-feedback.csv'
+    a.click()
+  }
+  return (
+    <div className="card">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div className="eyebrow">App feedback from testers ({notes.length})</div>
+        <button className="btn ghost" onClick={download}>
+          Download feedback (CSV)
+        </button>
+      </div>
+      {notes.map((e) => (
+        <div key={e.user_id + e.key} className="answer">
+          <strong>{who(e.user_id)?.name || 'Tester'}</strong>{' '}
+          <span className="muted">
+            · {new Date(e.key).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · as {e.data.grp} on {fmtShort(e.data.asOf)} · {e.data.page}
+          </span>
+          <p className="pre" style={{ marginTop: 4 }}>{e.data.text}</p>
+        </div>
+      ))}
     </div>
   )
 }

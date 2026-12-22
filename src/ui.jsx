@@ -1,4 +1,5 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useJournal } from './store.jsx'
 import { DEMO, db } from './data.js'
 import { presetHabits, habitKind, GROUPS, STOPS, stopFor } from './content.js'
@@ -52,8 +53,23 @@ export function Shell({ children, back, wide, title }) {
 // semester day by day and switch groups, to try every part of the app.
 // Only changes what this tester sees; members are unaffected.
 function TestPanel() {
-  const { profile, isCoach, saveProfile, foodParts } = useJournal()
+  const { profile, isCoach, saveProfile, foodParts, saveEntry } = useJournal()
   const t = today()
+  const loc = useLocation()
+  const [note, setNote] = useState(null)
+  const [sent, setSent] = useState('')
+  const sendNote = async () => {
+    const text = (note || '').trim()
+    if (!text) return
+    setSent('Sending…')
+    try {
+      await saveEntry('feedback', new Date().toISOString(), { text, page: loc.pathname, asOf: t, grp: profile.grp })
+      setNote(null)
+      setSent('Thanks! Your note was sent.')
+    } catch (err) {
+      setSent('Not sent: ' + (err.message || 'check your connection'))
+    }
+  }
   const go = (d) => {
     sessionStorage.setItem('refresh-today', d)
     window.location.href = window.location.pathname
@@ -107,7 +123,27 @@ function TestPanel() {
             </option>
           ))}
         </select>
+        <button style={btn} onClick={() => { setNote(note === null ? '' : null); setSent('') }}>
+          Send app feedback
+        </button>
       </div>
+      {sent && <div style={{ marginTop: 6, fontWeight: 600 }} role="status">{sent}</div>}
+      {note !== null && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8, textAlign: 'left' }}>
+          <label htmlFor="fb" style={{ fontWeight: 600 }}>
+            What did you notice on this screen? Anything confusing, broken or missing?
+          </label>
+          <textarea id="fb" rows={3} value={note} onChange={(e) => setNote(e.target.value)} style={{ fontSize: 15, borderRadius: 8, padding: 8 }} autoFocus />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button style={{ ...btn, background: 'var(--teal)', color: '#fff', border: 0 }} onClick={sendNote} disabled={!note.trim()}>
+              Send
+            </button>
+            <button style={btn} onClick={() => setNote(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
