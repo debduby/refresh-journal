@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useJournal } from './store.jsx'
 import { DEMO, db } from './data.js'
 import { presetHabits, habitKind, GROUPS, STOPS, stopFor } from './content.js'
-import { today, addDays, fmtShort, fmtDow, part1Date } from './program.js'
+import { today, addDays, fmtShort, fmtDow, part1Date, inBeta } from './program.js'
 
 export function Shell({ children, back, wide, title }) {
   const { isCoach } = useJournal()
@@ -89,7 +89,7 @@ function TestPanel() {
         <span style={{ fontWeight: 700, minWidth: 82, textAlign: 'center' }}>{fmtDow(t)} {fmtShort(t)}</span>
         <button style={btn} aria-label="Next day" onClick={() => go(addDays(t, 1))}>›</button>
         <button style={btn} aria-label="Next week" onClick={() => go(addDays(t, 7))}>+1 wk</button>
-        <button
+        {!inBeta() && <button
           style={{ ...btn, background: 'none', border: 0, textDecoration: 'underline', fontWeight: 400 }}
           onClick={() => {
             sessionStorage.removeItem('refresh-today')
@@ -97,7 +97,7 @@ function TestPanel() {
           }}
         >
           Exit
-        </button>
+        </button>}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
         <select aria-label="Jump to a date" style={sel} value="" onChange={(e) => e.target.value && go(e.target.value)}>

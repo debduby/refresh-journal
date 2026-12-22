@@ -16,11 +16,16 @@ export const diffDays = (a, b) => Math.round((fromISO(a) - fromISO(b)) / 8640000
 
 // `?today=2027-01-17` previews the app as of another date (for testing and demos).
 // `?test` turns on tester mode at today's date (or the program's first day).
+// Before doors open, the app is in beta testing: tester mode is always on.
+export const inBeta = () => toISO(new Date()) < PROGRAM.doorsOpen
+
 export function today() {
   const params = new URLSearchParams(window.location.search)
-  if (params.has('test') && !sessionStorage.getItem('refresh-today')) {
+  // During the beta (before enrollment opens) everyone is a tester, however
+  // they arrive. Tester mode starts on Part 1's first day.
+  if ((params.has('test') || inBeta()) && !sessionStorage.getItem('refresh-today')) {
     const real = toISO(new Date())
-    sessionStorage.setItem('refresh-today', real < PROGRAM.welcomeWeek ? PROGRAM.welcomeWeek : real)
+    sessionStorage.setItem('refresh-today', real < PROGRAM.part1 ? PROGRAM.part1 : real)
   }
   const q = params.get('today')
   if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) {
